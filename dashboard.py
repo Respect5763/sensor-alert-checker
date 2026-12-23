@@ -1,7 +1,23 @@
 import csv
+from datetime import datetime, timedelta
 from pathlib import Path
 
 THRESHOLD = 58
+
+
+def alert_periods(records):
+    period = []
+    previous = None
+    for time, temp in records:
+        current = datetime.strptime(time, "%H:%M")
+        if period and (temp <= THRESHOLD or current - previous != timedelta(hours=1)):
+            yield period
+            period = []
+        if temp > THRESHOLD:
+            period.append((time, temp))
+        previous = current
+    if period:
+        yield period
 
 
 def main():
@@ -23,10 +39,22 @@ def main():
 
     exceeded = sum(temp > THRESHOLD for _, temp in records)
     print(f"{THRESHOLD}도 초과 기록 수: {exceeded}건")
-    for time, temp in sorted(records, key=lambda record: record[0]):
+
+    records.sort(key=lambda record: record[0])
+    for time, temp in records:
         bar = "■" * max(0, int(temp - 45))
         alert = " 경보" if temp > THRESHOLD else ""
         print(f"{time} {temp}도 {bar}{alert}".rstrip())
+
+    print("경보 구간")
+    if not exceeded:
+        print("없음")
+    for period in alert_periods(records):
+        span = period[0][0]
+        if len(period) > 1:
+            span += f"~{period[-1][0]}"
+        peak = max(temp for _, temp in period)
+        print(f"{span} | {len(period)}건 | 최고 {peak}도")
 
 
 if __name__ == "__main__":
