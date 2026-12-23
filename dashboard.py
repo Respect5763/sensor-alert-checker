@@ -10,6 +10,7 @@ def main():
         records = [(row["시간"], float(row["온도"])) for row in csv.DictReader(file)]
 
     print("스마트 팩토리 온도 관제판")
+    print("=" * 30)
     print(f"전체 기록 수: {len(records)}건")
     if records:
         average = sum(temp for _, temp in records) / len(records)
