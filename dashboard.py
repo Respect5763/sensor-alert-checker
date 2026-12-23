@@ -23,6 +23,10 @@ def main():
 
     exceeded = sum(temp > THRESHOLD for _, temp in records)
     print(f"{THRESHOLD}도 초과 기록 수: {exceeded}건")
+    for time, temp in sorted(records, key=lambda record: record[0]):
+        bar = "■" * max(0, int(temp - 45))
+        alert = " 경보" if temp > THRESHOLD else ""
+        print(f"{time} {temp}도 {bar}{alert}".rstrip())
 
 
 if __name__ == "__main__":
